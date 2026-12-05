@@ -7,8 +7,9 @@
 [![React 18](https://img.shields.io/badge/React-18.3.1-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![SQLite WAL](https://img.shields.io/badge/SQLite-WAL%20Batched-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 [![Backend Tests](https://img.shields.io/badge/Pytest-73%20Passing-10B981)](tests/)
-[![Frontend Tests](https://img.shields.io/badge/Vitest-9%20Passing-10B981)](frontend/src/__tests__/)
+[![Frontend Tests](https://img.shields.io/badge/Vitest-10%20Passing-10B981)](frontend/src/__tests__/)
 [![Docker](https://img.shields.io/badge/Docker-Compose%20Ready-2496ED?logo=docker&logoColor=white)](docker-compose.yml)
+[![CI & GHCR](https://github.com/Raksha1309/Yubi-MarketMaker-AI/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/Raksha1309/Yubi-MarketMaker-AI/actions/workflows/docker-publish.yml)
 
 **Yubi MarketMaker AI** is a deterministic, adversarial market-making simulator and quantitative research terminal. It pairs an inventory- and volatility-aware Avellaneda–Stoikov quoting agent with delayed post-trade markout toxicity detection, strict pre-trade risk guardrails, batched WAL SQLite persistence, a hardened FastAPI service, and a React + Vite + Plotly dark glassmorphism dashboard.
 
@@ -99,7 +100,7 @@ flowchart LR
 | **Persistence** | SQLite 3 (stdlib `sqlite3`, WAL mode) | Batched relational storage with foreign keys & checkpointing |
 | **Frontend** | React `^18.3.1`, Vite `^5.4.11`, JavaScript (ES modules), `react-router-dom ^6.28.0`, `axios ^1.7.9`, `plotly.js ^2.35.3`, `react-plotly.js ^2.6.0`, `lucide-react ^0.460.0` | Dark glassmorphism dashboard, interactive charts, API polling |
 | **Charts & Legacy UI** | `plotly==5.22.0`, `streamlit==1.36.0`, `pyarrow==16.1.0` | Offline HTML benchmark report generation (`scripts/generate_benchmark_report.py`); legacy Streamlit script retained in `dashboard/app.py` |
-| **Testing** | `pytest==8.2.2`, `httpx==0.27.0`, `vitest==2.1.8`, `@testing-library/react@^16.1.0`, `jsdom@^25.0.1` | 73 Python tests (unit, invariant, stress, integration, API) + 9 React tests |
+| **Testing** | `pytest==8.2.2`, `httpx==0.27.0`, `vitest==2.1.8`, `@testing-library/react@^16.1.0`, `jsdom@^25.0.1` | 73 Python tests (unit, invariant, stress, integration, API) + 10 React tests |
 | **Containerization** | Docker & Docker Compose (`python:3.11-slim`, `node:20-alpine`, `nginx:1.27-alpine`) | Non-root backend container & Nginx SPA + reverse proxy frontend |
 
 ---
@@ -285,7 +286,7 @@ Implemented in `src/marketmaker/analytics/benchmark.py` and executed via `script
 ### Automated Test Suites (Verified Passing)
 - **Backend Suite (`pytest`):** **73 passed in 26.91s** (`tests/unit/`, `tests/invariants/`, `tests/integration/`, `tests/api/`, `tests/stress/`).
   - Stress tests cover all 5 market scenarios, sudden upward/downward shocks, inventory & loss limit breaches, kill-switch latching, repeated submissions, partial fills, and inventory reversals.
-- **Frontend Suite (`vitest run`):** **3 test files, 9 passed** (`api.test.js`, `SimulationContext.test.jsx`, `DashboardPages.test.jsx`) verifying `AbortController` cleanup, exponential-backoff reconnect, skeleton/empty states, `/api/system/metrics` rendering, `ErrorBoundary` recovery, and collapsible sidebar toggles.
+- **Frontend Suite (`vitest run`):** **3 test files, 10 passed** (`api.test.js`, `SimulationContext.test.jsx`, `DashboardPages.test.jsx`) verifying `AbortController` cleanup, exponential-backoff reconnect, skeleton/empty states, `/api/system/metrics` rendering, `ErrorBoundary` recovery, `INVENTORY_LIMIT` styling, and collapsible sidebar toggles.
 
 ### Throughput, SQLite Persistence & Memory Benchmarks
 1. **Pure In-Memory Simulation (Stage 5, no DB/profiling overhead):** **1,845–5,654 steps/s** across the 5 OOS scenarios (`benchmark_summary.json` / `scripts/run_benchmark.py`).
@@ -360,7 +361,7 @@ Open `http://127.0.0.1:5173` in your browser.
 # Backend tests (73 tests)
 .\venv\Scripts\python.exe -m pytest -v
 
-# Frontend tests & production bundle build (9 tests)
+# Frontend tests & production bundle build (10 tests)
 Set-Location frontend
 npm test
 npm run build
@@ -375,14 +376,22 @@ $env:PYTHONPATH = "src"
 .\venv\Scripts\python.exe scripts/benchmark_stage8.py
 ```
 
-### 7. Docker Compose Execution
+### 7. Docker Compose & Pre-Built GHCR Images
 ```powershell
 Copy-Item .env.production.example .env
 docker compose up -d --build
 ```
 - **Frontend (Nginx + React SPA):** `http://localhost:8080`
 - **Backend (FastAPI + Uvicorn, non-root `appuser`, 1 worker):** `http://localhost:8000`
-- *(Note: On hosts behind SSL-inspecting proxies or antivirus HTTPS scanners, ensure the Docker VM trusts your root CA so `auth.docker.io` base image pulls succeed.)*
+- **Pre-Built Registry Images (published via GitHub Actions on `main`):**
+  - Backend image: `ghcr.io/raksha1309/yubi-marketmaker-ai-backend:latest` ([GitHub Package](https://github.com/Raksha1309/Yubi-MarketMaker-AI/pkgs/container/yubi-marketmaker-ai-backend))
+  - Frontend image: `ghcr.io/raksha1309/yubi-marketmaker-ai-frontend:latest` ([GitHub Package](https://github.com/Raksha1309/Yubi-MarketMaker-AI/pkgs/container/yubi-marketmaker-ai-frontend))
+  - Pull commands:
+    ```bash
+    docker pull ghcr.io/raksha1309/yubi-marketmaker-ai-backend:latest
+    docker pull ghcr.io/raksha1309/yubi-marketmaker-ai-frontend:latest
+    ```
+- *(Note: GHCR hosts downloadable container images rather than an always-on live browser runtime; to run locally behind SSL-inspecting proxies or antivirus HTTPS scanners, ensure the Docker VM trusts your root CA.)*
 
 ---
 
