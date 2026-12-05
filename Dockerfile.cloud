@@ -35,9 +35,9 @@ COPY config/ ./config/
 COPY src/marketmaker/ ./src/marketmaker/
 COPY data/benchmark_results/benchmark_summary.json ./data/benchmark_results/benchmark_summary.json
 COPY --from=frontend_builder /frontend/dist /usr/share/nginx/html
+COPY nginx.cloud.conf /etc/nginx/conf.d/app.conf.template
 
-RUN mkdir -p /app/data /app/logs && \
-    python -c "from pathlib import Path; Path('/etc/nginx/conf.d/app.conf.template').write_text('''server {\n    listen __PORT__;\n    server_name _;\n\n    root /usr/share/nginx/html;\n    index index.html;\n    client_max_body_size 1m;\n\n    add_header X-Content-Type-Options \"nosniff\" always;\n    add_header X-Frame-Options \"DENY\" always;\n    add_header Referrer-Policy \"strict-origin-when-cross-origin\" always;\n\n    location /api/ {\n        proxy_pass http://127.0.0.1:8000/api/;\n        proxy_http_version 1.1;\n        proxy_set_header Host \$host;\n        proxy_set_header X-Real-IP \$remote_addr;\n        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;\n        proxy_set_header X-Forwarded-Proto \$scheme;\n        proxy_read_timeout 120s;\n    }\n\n    location = /health {\n        proxy_pass http://127.0.0.1:8000/health;\n        proxy_http_version 1.1;\n        proxy_set_header Host \$host;\n    }\n\n    location = /ready {\n        proxy_pass http://127.0.0.1:8000/ready;\n        proxy_http_version 1.1;\n        proxy_set_header Host \$host;\n    }\n\n    location / {\n        try_files \$uri \$uri/ /index.html;\n    }\n}\n''')"
+RUN mkdir -p /app/data /app/logs
 
 EXPOSE 8080
 
