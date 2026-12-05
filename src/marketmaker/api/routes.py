@@ -19,7 +19,8 @@ from typing import Any, Literal
 import numpy as np
 from fastapi import FastAPI, HTTPException, Query, Request, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from marketmaker.analytics.benchmark import (
@@ -1030,7 +1031,7 @@ def create_app(
             },
         )
 
-    @application.get("/health")
+    @application.api_route("/health", methods=["GET", "HEAD"])
     def health() -> JSONResponse:
         try:
             db.ping()
@@ -1055,7 +1056,7 @@ def create_app(
                 },
             )
 
-    @application.get("/ready")
+    @application.api_route("/ready", methods=["GET", "HEAD"])
     def ready() -> JSONResponse:
         sim_status = service.get_status()
         shutting_down = service.is_shutting_down
@@ -1206,6 +1207,46 @@ def create_app(
             "trades": db.get_trades(session_id),
             "market_events": db.get_market_events(session_id),
         }
+
+    static_dir_raw = os.environ.get("MM_STATIC_DIR", "").strip()
+    if static_dir_raw:
+        static_root = Path(static_dir_raw).resolve()
+        index_file = static_root / "index.html"
+        if static_root.is_dir() and index_file.is_file():
+            assets_dir = static_root / "assets"
+            if assets_dir.is_dir():
+                application.mount(
+                    "/assets",
+                    StaticFiles(directory=str(assets_dir)),
+                    name="frontend-assets",
+                )
+
+            def _serve_spa(full_path: str = "") -> FileResponse:
+                rel = full_path.lstrip("/")
+                if rel == "api" or rel.startswith("api/"):
+                    raise HTTPException(
+                        status_code=status.HTTP_404_NOT_FOUND,
+                        detail="Not Found",
+                    )
+                if rel:
+                    candidate = (static_root / rel).resolve()
+                    if (
+                        candidate == static_root or static_root in candidate.parents
+                    ) and candidate.is_file():
+                        return FileResponse(candidate)
+                return FileResponse(index_file)
+
+            @application.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
+            def serve_frontend_root() -> FileResponse:
+                return _serve_spa("")
+
+            @application.api_route(
+                "/{full_path:path}",
+                methods=["GET", "HEAD"],
+                include_in_schema=False,
+            )
+            def serve_frontend_spa(full_path: str) -> FileResponse:
+                return _serve_spa(full_path)
 
     return application
 

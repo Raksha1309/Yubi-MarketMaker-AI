@@ -139,3 +139,33 @@ def test_background_simulation_conflict_and_stop_and_benchmark_endpoint(tmp_path
     assert r_bench.json()["available"] is True
     assert client.get("/api/benchmarks").json()["available"] is True
 
+
+def test_static_spa_serving_when_configured(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """When MM_STATIC_DIR is set, FastAPI serves SPA files alongside API and health routes."""
+    static_dir = tmp_path / "dist"
+    assets_dir = static_dir / "assets"
+    assets_dir.mkdir(parents=True)
+    (static_dir / "index.html").write_text("<html><body>Yubi SPA</body></html>", encoding="utf-8")
+    (assets_dir / "app.js").write_text("console.log('ok');", encoding="utf-8")
+
+    monkeypatch.setenv("MM_STATIC_DIR", str(static_dir))
+    client = _client(tmp_path)
+
+    assert client.get("/health").status_code == 200
+    assert client.head("/health").status_code == 200
+
+    root_get = client.get("/")
+    assert root_get.status_code == 200
+    assert "Yubi SPA" in root_get.text
+    assert client.head("/").status_code == 200
+
+    asset_get = client.get("/assets/app.js")
+    assert asset_get.status_code == 200
+    assert "console.log" in asset_get.text
+
+    spa_fallback = client.get("/benchmarks/overview")
+    assert spa_fallback.status_code == 200
+    assert "Yubi SPA" in spa_fallback.text
+
+    assert client.get("/api/does-not-exist").status_code == 404
+

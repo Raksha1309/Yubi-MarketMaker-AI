@@ -1,4 +1,4 @@
-# Single-container cloud deployment: builds React SPA + FastAPI behind Nginx on $PORT
+# Single-container cloud deployment: builds React SPA and serves it with FastAPI on $PORT
 FROM node:20-alpine AS frontend_builder
 
 WORKDIR /frontend
@@ -17,14 +17,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONPATH=/app/src \
     MM_DATABASE__PATH=/app/data/marketmaker.db \
     MM_SECURITY__ENVIRONMENT=production \
-    MM_SECURITY__ENABLE_DOCS_IN_PRODUCTION=false
+    MM_SECURITY__ENABLE_DOCS_IN_PRODUCTION=false \
+    MM_STATIC_DIR=/app/static
 
 WORKDIR /app
-
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends nginx && \
-    rm -rf /var/lib/apt/lists/* && \
-    rm -f /etc/nginx/sites-enabled/default
 
 COPY requirements-prod.txt ./
 RUN pip install --no-cache-dir --upgrade pip && \
@@ -34,17 +30,13 @@ COPY pyproject.toml ./
 COPY config/ ./config/
 COPY src/marketmaker/ ./src/marketmaker/
 COPY data/benchmark_results/benchmark_summary.json ./data/benchmark_results/benchmark_summary.json
-COPY --from=frontend_builder /frontend/dist /usr/share/nginx/html
-COPY nginx.cloud.conf /etc/nginx/conf.d/app.conf.template
-COPY start-cloud.sh /app/start-cloud.sh
+COPY --from=frontend_builder /frontend/dist /app/static
 
-RUN sed -i 's/\r$//' /app/start-cloud.sh && \
-    chmod +x /app/start-cloud.sh && \
-    mkdir -p /app/data /app/logs
+RUN mkdir -p /app/data /app/logs
 
 EXPOSE 8080
 
 HEALTHCHECK --interval=20s --timeout=5s --start-period=15s --retries=3 \
-    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)" || exit 1
+    CMD python -c "import os, urllib.request; port = os.environ.get('PORT', '8080'); urllib.request.urlopen(f'http://127.0.0.1:{port}/health', timeout=3)" || exit 1
 
-CMD ["/app/start-cloud.sh"]
+CMD ["sh", "-c", "exec uvicorn marketmaker.api.routes:app --host 0.0.0.0 --port ${PORT:-8080} --workers 1"]
