@@ -169,47 +169,78 @@ All monetary values use Python `Decimal` arithmetic (`quoting.py`, `inventory.py
 ### 1. Exogenous Market Price Dynamics (`data_generator.py`)
 At each discrete time step $\Delta t$ (`dt = 1.0`), the simulated mid-price updates via discrete Brownian dynamics floored at `min_price`:
 
-$$P_{t+1} = \max\left(P_{\min},\; P_t + \mu_r \Delta t + \sigma_r \sqrt{\Delta t}\,\varepsilon_t\right), \quad \varepsilon_t \sim \mathcal{N}(0,1)$$
+$$
+P_{t+1} = \max\left(P_{\min},\; P_t + \mu_r \Delta t + \sigma_r \sqrt{\Delta t}\,\varepsilon_t\right), \quad \varepsilon_t \sim \mathcal{N}(0,1)
+$$
 
 ### 2. Quoting Formulas (`strategy/quoting.py`)
 For current mid-price $M_t$, volatility $\sigma_t$, and signed inventory $I_t$:
 
-- **Reservation Price & Inventory Skew (Adaptive):**
-  $$R_t = M_t - \gamma \, I_t \, \sigma_t^2 \, T, \qquad \text{skew}_t = R_t - M_t = -\gamma \, I_t \, \sigma_t^2 \, T$$
-  (Default parameters: $\gamma = 0.15$, $T = 1.0$, $\Delta t = 1.0$.)
-- **Adaptive Half-Spread:**
-  $$H_t = H_0 + c \, \sigma_t \sqrt{\Delta t}$$
-  (Default `base_half_spread` $H_0 = 0.08$, `volatility_multiplier` $c = 0.50$.)
+- **Reservation Price & Inventory Skew (Adaptive):** (Default parameters: $\gamma = 0.15$, $T = 1.0$, $\Delta t = 1.0$.)
+
+$$
+R_t = M_t - \gamma \, I_t \, \sigma_t^2 \, T, \qquad \text{skew}_t = R_t - M_t = -\gamma \, I_t \, \sigma_t^2 \, T
+$$
+
+- **Adaptive Half-Spread:** (Default `base_half_spread` $H_0 = 0.08$, `volatility_multiplier` $c = 0.50$.)
+
+$$
+H_t = H_0 + c \, \sigma_t \sqrt{\Delta t}
+$$
+
 - **Fixed Baseline Strategy:** $R_t = M_t$, $\text{skew}_t = 0$, $H_t = H_0$.
 - **Tick-Aligned Bid & Ask Quotes** (with risk `spread_multiplier` $m_s \ge 1$ applied to $H_t$ inside `RiskManagedAgentCoordinator` and tick size $\tau = 0.01$):
-  $$\text{bid}_t = \max\left(\tau,\; \left\lfloor \frac{R_t - m_s H_t}{\tau} \right\rfloor \tau\right), \qquad \text{ask}_t = \max\left(\text{bid}_t + \tau,\; \left\lceil \frac{R_t + m_s H_t}{\tau} \right\rceil \tau\right)$$
+
+$$
+\text{bid}_t = \max\left(\tau,\; \left\lfloor \frac{R_t - m_s H_t}{\tau} \right\rfloor \tau\right), \qquad \text{ask}_t = \max\left(\text{bid}_t + \tau,\; \left\lceil \frac{R_t + m_s H_t}{\tau} \right\rceil \tau\right)
+$$
 
 ### 3. Cost-Basis Accounting, Fees, and Portfolio P&L (`inventory.py`, `routes.py`, `benchmark.py`)
 - **Weighted-Average Entry Cost:** Increasing an existing long/short position updates $\bar{P}_{\text{entry}}$ by quantity-weighted cost; reducing a position realizes $\Delta \text{PnL}_{\text{realized}} = (P_{\text{exec}} - \bar{P}_{\text{entry}}) \cdot Q_{\text{closed}}$ for longs or $(\bar{P}_{\text{entry}} - P_{\text{exec}}) \cdot Q_{\text{closed}}$ for shorts; flipping through zero realizes the closed slice and resets $\bar{P}_{\text{entry}} = P_{\text{exec}}$ on the residual.
 - **Unrealized P&L & Gross Exposure:**
-  $$\text{PnL}_{\text{unrealized}, t} = (M_t - \bar{P}_{\text{entry}}) \, I_t, \qquad \text{GrossExposure}_t = |I_t| \cdot M_t$$
+
+$$
+\text{PnL}_{\text{unrealized}, t} = (M_t - \bar{P}_{\text{entry}}) \, I_t, \qquad \text{GrossExposure}_t = \lvert I_t \rvert \cdot M_t
+$$
+
 - **Transaction Fees & Net Equity:** Every fill incurs fee $\text{fee}_k = \frac{P_{\text{exec},k} \cdot Q_k \cdot \text{fee\_rate\_bps}}{10000}$ (default `1.0 bps`). Net step cash, realized P&L, total P&L, and equity subtract cumulative fees (`cumulative_fees`).
 
 ### 4. Performance, Risk & Execution Analytics (`analytics/metrics.py`)
 - **Step Returns:** $r_t = \frac{E_t - E_{t-1}}{E_{t-1}}$ for $E_{t-1} > 0$, starting from $E_0 = \text{initial\_capital}$.
-- **Sharpe Ratio:** Sample mean divided by sample standard deviation (`ddof=1`):
-  $$\text{Sharpe}_{\text{step}} = \frac{\bar{r}}{s_r}$$
-  Returns `None` when fewer than 2 finite returns exist or $s_r \le 10^{-15}$. Annualization is **never assumed** (`annualization_steps_per_year=None` by default; when supplied explicitly, $\text{Sharpe}_{\text{ann}} = \text{Sharpe}_{\text{step}} \sqrt{N_{\text{year}}}$).
+- **Sharpe Ratio:** Sample mean divided by sample standard deviation (`ddof=1`). Returns `None` when fewer than 2 finite returns exist or $s_r \le 10^{-15}$. Annualization is **never assumed** (`annualization_steps_per_year=None` by default; when supplied explicitly, $\text{Sharpe}_{\text{ann}} = \text{Sharpe}_{\text{step}} \sqrt{N_{\text{year}}}$).
+
+$$
+\text{Sharpe}_{\text{step}} = \frac{\bar{r}}{s_r}
+$$
+
 - **Maximum Drawdown:**
-  $$\text{Peak}_t = \max_{0 \le k \le t} E_k, \qquad \text{DD}_{\text{abs}} = \max_t (\text{Peak}_t - E_t), \qquad \text{DD}_{\text{pct}} = \max_{t: \text{Peak}_t > 0} \frac{\text{Peak}_t - E_t}{\text{Peak}_t}$$
+
+$$
+\text{Peak}_t = \max_{0 \le k \le t} E_k, \qquad \text{DD}_{\text{abs}} = \max_t (\text{Peak}_t - E_t), \qquad \text{DD}_{\text{pct}} = \max_{t: \text{Peak}_t > 0} \frac{\text{Peak}_t - E_t}{\text{Peak}_t}
+$$
+
 - **Fill Rate & Win Rate:**
-  $$\text{FillRate} = \min\left(1,\; \frac{\sum Q_{\text{filled}}}{\sum Q_{\text{submitted}}}\right), \qquad \text{WinRate} = \frac{\sum_{t \in \text{Closing}} \mathbb{I}[(\Delta \text{PnL}_{\text{realized},t} - \text{fee}_t) > 0]}{|\text{ClosingTrades}|}$$
+
+$$
+\text{FillRate} = \min\left(1,\; \frac{\sum Q_{\text{filled}}}{\sum Q_{\text{submitted}}}\right), \qquad \text{WinRate} = \frac{\sum_{t \in \text{Closing}} \mathbb{I}[(\Delta \text{PnL}_{\text{realized},t} - \text{fee}_t) > 0]}{\lvert \text{ClosingTrades} \rvert}
+$$
 
 ### 5. Delayed Post-Trade Markout & Toxicity Score (`adverse_selection.py`)
 Fills at step $t_f$ are queued and evaluated only once simulation step $t \ge t_f + h$ (default `markout_horizon_steps` $h = 4$), preventing look-ahead:
 
-$$\text{markout} = \text{sign}(\text{side}) \cdot (M_t - M_{t_f}), \quad \text{BUY} \mapsto +1,\; \text{SELL} \mapsto -1$$
+$$
+\text{markout} = \text{sign}(\text{side}) \cdot (M_t - M_{t_f}), \quad \text{BUY} \mapsto +1,\; \text{SELL} \mapsto -1
+$$
 
 Over a rolling window (default `20`, `ewma_alpha = 0.30`, `markout_scale = 0.50`, `min_samples = 5`):
 
-$$\text{loss\_norm} = \min\left(1,\; \frac{\max(0, -\text{EWMA})}{\text{markout\_scale}}\right), \qquad \text{raw\_score} = 0.5 \, f_{\text{adverse}} + 0.5 \, \text{loss\_norm} + 0.15 \, \mathbb{I}_{\text{sustained}}$$
+$$
+\text{loss\_norm} = \min\left(1,\; \frac{\max(0, -\text{EWMA})}{\text{markout\_scale}}\right), \qquad \text{raw\_score} = 0.5 \, f_{\text{adverse}} + 0.5 \, \text{loss\_norm} + 0.15 \, \mathbb{I}_{\text{sustained}}
+$$
 
-$$\text{toxicity\_score} = \min\left(1,\; \max\left(0,\; \text{raw\_score} \cdot \min\left(1,\; \frac{n}{n_{\min}}\right)\right)\right)$$
+$$
+\text{toxicity\_score} = \min\left(1,\; \max\left(0,\; \text{raw\_score} \cdot \min\left(1,\; \frac{n}{n_{\min}}\right)\right)\right)
+$$
 
 Side-specific `buy_toxicity_score` and `sell_toxicity_score` are computed identically on per-side rolling buffers.
 
@@ -254,7 +285,7 @@ Implemented in `src/marketmaker/analytics/benchmark.py` and executed via `script
   <img src="docs/assets/oos_equity_curves.svg" alt="Out-of-Sample Mean Equity Curves Across Adversarial Regimes" width="100%" />
 </p>
 
-| Scenario | Strategy | Mean P&L ($) | 95% CI ($) | Sharpe / Step | Worst DD (%) | Mean Fill Rate | Throughput (steps/s) |
+| Scenario | Strategy | Mean P&L (USD) | 95% CI (USD) | Sharpe / Step | Worst DD (%) | Mean Fill Rate | Throughput (steps/s) |
 | --- | --- | ---: | --- | ---: | ---: | ---: | ---: |
 | `NORMAL` | `adaptive` | +164.00 | [-233.93, +561.93] | 0.0716 | 4.05% | 74.5% | 4,271.7 |
 | `NORMAL` | `fixed_baseline` | +334.47 | [+117.98, +550.96] | 0.1554 | 2.21% | 69.0% | 2,244.5 |
@@ -269,7 +300,7 @@ Implemented in `src/marketmaker/analytics/benchmark.py` and executed via `script
 
 ### Paired Comparison (`Adaptive - Fixed Baseline`, OOS `df = 4`)
 
-| Scenario | Mean Diff ($) | 95% Paired CI ($) | Wins (Adapt / Base) | Significant (95%) |
+| Scenario | Mean Diff (USD) | 95% Paired CI (USD) | Wins (Adapt / Base) | Significant (95%) |
 | --- | ---: | --- | :---: | :---: |
 | `NORMAL` | -170.47 | [-447.71, +106.76] | 1 / 4 | No |
 | `TRENDING` | +3,300.72 | [+1,745.75, +4,855.69] | 5 / 0 | **Yes** |
