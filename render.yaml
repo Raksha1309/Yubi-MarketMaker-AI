@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: yubi-marketmaker-ai
+    runtime: docker
+    dockerfilePath: ./Dockerfile.cloud
+    dockerContext: .
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: MM_SECURITY__ENVIRONMENT
+        value: production
+      - key: MM_SECURITY__ENABLE_DOCS_IN_PRODUCTION
+        value: "false"
+      - key: MM_DATABASE__PATH
+        value: /app/data/marketmaker.db
+      - key: MM_DATABASE__BATCH_SIZE
+        value: "50"
+      - key: MM_DATABASE__BUSY_TIMEOUT_MS
+        value: "30000"
+      - key: MM_DATABASE__CHECKPOINT_INTERVAL
+        value: "10"
+      - key: MM_LOGGING__LEVEL
+        value: INFO
+      - key: MM_LOGGING__JSON_FORMAT
+        value: "true"

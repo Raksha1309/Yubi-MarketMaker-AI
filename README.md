@@ -424,6 +424,12 @@ docker compose up -d --build
     ```
 - *(Note: GHCR hosts downloadable container images rather than an always-on live browser runtime; to run locally behind SSL-inspecting proxies or antivirus HTTPS scanners, ensure the Docker VM trusts your root CA.)*
 
+### 8. Single-URL Cloud Deployment (Render Blueprint)
+To deploy both the React UI and FastAPI backend under **one public `https://...` URL**, this repository includes [Dockerfile.cloud](Dockerfile.cloud) and [render.yaml](render.yaml) (Nginx serves the compiled React SPA and reverse-proxies `/api/*`, `/health`, and `/ready` to single-worker Uvicorn inside one container):
+1. Sign in to [render.com](https://render.com) with GitHub.
+2. Select **New → Blueprint** (or **New → Web Service** using `Dockerfile.cloud`) and choose `Raksha1309/Yubi-MarketMaker-AI`.
+3. Render builds `Dockerfile.cloud` and publishes a single public `https://<service>.onrender.com` URL accessible from any browser without cloning or local Docker.
+
 ---
 
 ## M. One-Command Execution (MANDATORY)
