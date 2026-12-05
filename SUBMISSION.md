@@ -4,7 +4,7 @@
 **Candidate Name:** Raksha Ojha  
 **Institution & Roll Identifier:** VIT Bhopal University | 23BAI11089  
 **GitHub Repository Link:** https://github.com/Raksha1309/Yubi-MarketMaker-AI  
-**Target Commit Hash:** [Baseline SHA recorded after initial commit]
+**Target Commit Hash:** 858924655006e13802f06e948c9f6b03779968f1
 
 ## 1. Problem Definition
 Automated market makers quote continuous bid/ask prices to earn spread capture while supplying liquidity. Under adversarial flow, naive fixed-spread quoters suffer **inventory risk** (directional drift or imbalanced flow accumulates net exposure causing mark-to-market losses) and **adverse selection from toxic order flow** (informed traders sweep stale quotes ahead of price moves). A resilient agent requires inventory- and volatility-adaptive quoting paired with real-time pre-trade risk controls without look-ahead bias.
