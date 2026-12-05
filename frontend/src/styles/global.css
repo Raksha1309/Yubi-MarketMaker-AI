@@ -1,0 +1,137 @@
+:root {
+  color-scheme: dark;
+
+  /* Core Institutional Navy Palette */
+  --bg-canvas: #060a13;
+  --bg-surface: #0b1222;
+  --bg-elevated: #111b31;
+
+  /* Glassmorphism Tokens */
+  --glass-bg: rgba(13, 21, 39, 0.68);
+  --glass-bg-hover: rgba(19, 30, 54, 0.8);
+  --glass-border: rgba(148, 163, 184, 0.16);
+  --glass-border-highlight: rgba(34, 211, 238, 0.35);
+  --glass-shadow: 0 12px 32px rgba(2, 6, 23, 0.55);
+
+  /* Brand & Semantic Accents */
+  --accent-cyan: #22d3ee;
+  --accent-cyan-soft: rgba(34, 211, 238, 0.14);
+  --accent-violet: #a78bfa;
+  --accent-violet-soft: rgba(167, 139, 250, 0.14);
+
+  /* Financial P&L Semantics */
+  --pnl-positive: #10b981;
+  --pnl-positive-soft: rgba(16, 185, 129, 0.15);
+  --pnl-negative: #ef4444;
+  --pnl-negative-soft: rgba(239, 68, 68, 0.15);
+  --status-warn: #f59e0b;
+  --status-warn-soft: rgba(245, 158, 11, 0.16);
+
+  /* Typography */
+  --text-primary: #eef2ff;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Layout & Motion */
+  --sidebar-width: 264px;
+  --sidebar-collapsed-width: 76px;
+  --header-height: 68px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --transition-fast: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(34, 211, 238, 0.08), transparent 36%),
+    radial-gradient(circle at 88% 15%, rgba(167, 139, 250, 0.08), transparent 38%),
+    radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.05), transparent 42%);
+  background-attachment: fixed;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.text-positive {
+  color: var(--pnl-positive);
+}
+
+.text-negative {
+  color: var(--pnl-negative);
+}
+
+.text-cyan {
+  color: var(--accent-cyan);
+}
+
+.text-violet {
+  color: var(--accent-violet);
+}
+
+.text-muted {
+  color: var(--text-secondary);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+}
+
+/* Custom Dark Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(34, 211, 238, 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+

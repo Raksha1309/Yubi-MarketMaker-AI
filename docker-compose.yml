@@ -1,0 +1,54 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: yubi-marketmaker-backend
+    restart: unless-stopped
+    environment:
+      MM_SECURITY__ENVIRONMENT: ${MM_SECURITY__ENVIRONMENT:-production}
+      MM_SECURITY__CORS_ALLOW_ORIGINS: ${MM_SECURITY__CORS_ALLOW_ORIGINS:-["http://localhost:8080","http://127.0.0.1:8080"]}
+      MM_SECURITY__ENABLE_DOCS_IN_PRODUCTION: ${MM_SECURITY__ENABLE_DOCS_IN_PRODUCTION:-false}
+      MM_SECURITY__MAX_REQUEST_BODY_BYTES: ${MM_SECURITY__MAX_REQUEST_BODY_BYTES:-1048576}
+      MM_DATABASE__PATH: /app/data/marketmaker.db
+      MM_DATABASE__BATCH_SIZE: ${MM_DATABASE__BATCH_SIZE:-50}
+      MM_DATABASE__BUSY_TIMEOUT_MS: ${MM_DATABASE__BUSY_TIMEOUT_MS:-30000}
+      MM_DATABASE__CHECKPOINT_INTERVAL: ${MM_DATABASE__CHECKPOINT_INTERVAL:-10}
+      MM_LOGGING__LEVEL: ${MM_LOGGING__LEVEL:-INFO}
+      MM_LOGGING__JSON_FORMAT: ${MM_LOGGING__JSON_FORMAT:-true}
+    volumes:
+      - marketmaker_data:/app/data
+      - marketmaker_logs:/app/logs
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-}
+    container_name: yubi-marketmaker-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  marketmaker_data:
+  marketmaker_logs:
+

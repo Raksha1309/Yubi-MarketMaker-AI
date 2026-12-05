@@ -1,0 +1,11 @@
+# Pinned Production Runtime Dependencies (no test/dev or legacy UI tools)
+numpy==1.26.4
+pandas==2.2.2
+
+fastapi==0.111.0
+uvicorn==0.30.1
+pydantic==2.7.4
+pydantic-settings==2.3.4
+pyyaml==6.0.1
+python-dotenv==1.0.1
+

@@ -1,0 +1,138 @@
+[
+  {
+    "steps": 100,
+    "before": {
+      "num_steps": 100,
+      "batch_size": 1,
+      "duration_s": 2.7375,
+      "steps_per_second": 36.53,
+      "batch_flush_count": 100,
+      "total_db_write_ms": 2223.084899917012,
+      "avg_db_write_ms": 22.23084899917012,
+      "api_read_p50_ms": 41.19,
+      "api_read_p95_ms": 184.052,
+      "tracemalloc_peak_mb": 4.81,
+      "process_rss_mb": 126.546875,
+      "total_pnl": "556.2240698106200000000000002",
+      "transaction_failures": 0
+    },
+    "after": {
+      "num_steps": 100,
+      "batch_size": 50,
+      "duration_s": 0.6102,
+      "steps_per_second": 163.88,
+      "batch_flush_count": 2,
+      "total_db_write_ms": 109.55079999985173,
+      "avg_db_write_ms": 54.77539999992587,
+      "api_read_p50_ms": 37.917,
+      "api_read_p95_ms": 426.729,
+      "tracemalloc_peak_mb": 3.95,
+      "process_rss_mb": 127.44921875,
+      "total_pnl": "556.2240698106200000000000002",
+      "transaction_failures": 0
+    },
+    "speedup_x": 4.49
+  },
+  {
+    "steps": 1000,
+    "before": {
+      "num_steps": 1000,
+      "batch_size": 1,
+      "duration_s": 23.1474,
+      "steps_per_second": 43.2,
+      "batch_flush_count": 1000,
+      "total_db_write_ms": 18584.319799905643,
+      "avg_db_write_ms": 18.584319799905643,
+      "api_read_p50_ms": 105.903,
+      "api_read_p95_ms": 519.523,
+      "tracemalloc_peak_mb": 23.21,
+      "process_rss_mb": 151.4375,
+      "total_pnl": "-616.3555851972109999999999998",
+      "transaction_failures": 0
+    },
+    "after": {
+      "num_steps": 1000,
+      "batch_size": 50,
+      "duration_s": 3.2381,
+      "steps_per_second": 308.82,
+      "batch_flush_count": 20,
+      "total_db_write_ms": 745.3514999360777,
+      "avg_db_write_ms": 37.26757499680389,
+      "api_read_p50_ms": 80.924,
+      "api_read_p95_ms": 480.747,
+      "tracemalloc_peak_mb": 23.45,
+      "process_rss_mb": 156.47265625,
+      "total_pnl": "-616.3555851972109999999999998",
+      "transaction_failures": 0
+    },
+    "speedup_x": 7.15
+  },
+  {
+    "steps": 5000,
+    "before": {
+      "num_steps": 5000,
+      "batch_size": 1,
+      "duration_s": 79.9148,
+      "steps_per_second": 62.57,
+      "batch_flush_count": 5000,
+      "total_db_write_ms": 64471.40770003898,
+      "avg_db_write_ms": 12.894281540007796,
+      "api_read_p50_ms": 400.556,
+      "api_read_p95_ms": 1466.743,
+      "tracemalloc_peak_mb": 78.58,
+      "process_rss_mb": 220.05859375,
+      "total_pnl": "-9027.628109380125000000000000",
+      "transaction_failures": 0
+    },
+    "after": {
+      "num_steps": 5000,
+      "batch_size": 50,
+      "duration_s": 20.1303,
+      "steps_per_second": 248.38,
+      "batch_flush_count": 100,
+      "total_db_write_ms": 5291.659900161903,
+      "avg_db_write_ms": 52.91659900161903,
+      "api_read_p50_ms": 361.083,
+      "api_read_p95_ms": 1471.961,
+      "tracemalloc_peak_mb": 77.89,
+      "process_rss_mb": 233.515625,
+      "total_pnl": "-9027.628109380125000000000000",
+      "transaction_failures": 0
+    },
+    "speedup_x": 3.97
+  },
+  {
+    "steps": 10000,
+    "before": {
+      "num_steps": 10000,
+      "batch_size": 1,
+      "duration_s": 147.8253,
+      "steps_per_second": 67.65,
+      "batch_flush_count": 10000,
+      "total_db_write_ms": 115227.60379966348,
+      "avg_db_write_ms": 11.522760379966348,
+      "api_read_p50_ms": 356.124,
+      "api_read_p95_ms": 1429.174,
+      "tracemalloc_peak_mb": 121.3,
+      "process_rss_mb": 280.65625,
+      "total_pnl": "-17309.72252679328000000000000",
+      "transaction_failures": 0
+    },
+    "after": {
+      "num_steps": 10000,
+      "batch_size": 50,
+      "duration_s": 30.0142,
+      "steps_per_second": 333.18,
+      "batch_flush_count": 200,
+      "total_db_write_ms": 4017.6258996361867,
+      "avg_db_write_ms": 20.088129498180933,
+      "api_read_p50_ms": 328.976,
+      "api_read_p95_ms": 1481.842,
+      "tracemalloc_peak_mb": 121.44,
+      "process_rss_mb": 296.9609375,
+      "total_pnl": "-17309.72252679328000000000000",
+      "transaction_failures": 0
+    },
+    "speedup_x": 4.93
+  }
+]

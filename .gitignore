@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual Environments
+venv/
+.venv/
+env/
+ENV/
+
+# Testing & Static Analysis
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Build & Packaging
+build/
+dist/
+*.egg-info/
+frontend/node_modules/
+frontend/dist/
+
+# Local Data, Databases & Logs
+data/*
+!data/.gitkeep
+!data/benchmark_results/
+logs/
+*.log
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Environment & Secrets
+.env
+.env.*
+frontend/.env
+frontend/.env.*
+!.env.example
+!.env.production.example
+!frontend/.env.example
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+

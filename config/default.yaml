@@ -1,0 +1,67 @@
+# Default simulation and agent configuration for Yubi MarketMaker AI.
+# All values can be overridden via a custom YAML file or MM_* environment variables.
+
+simulation:
+  seed: 42
+  num_steps: 2000
+  dt_seconds: 1.0
+  initial_mid_price: 100.0
+  tick_size: 0.01
+  lot_size: 1
+  regime: "normal"
+
+market_microstructure:
+  base_volatility: 0.002
+  jump_intensity: 0.02
+  jump_std: 0.015
+  noise_trader_rate: 0.65
+  informed_trader_rate: 0.15
+  adverse_flow_intensity: 0.20
+
+strategy:
+  base_half_spread_bps: 10.0
+  min_half_spread_bps: 2.0
+  max_half_spread_bps: 150.0
+  quote_size: 10
+  inventory_skew_factor: 0.5
+  volatility_multiplier: 1.5
+  adverse_selection_multiplier: 2.0
+
+inventory:
+  max_inventory: 200
+  soft_inventory_limit: 120
+  target_inventory: 0
+
+risk:
+  max_drawdown_pct: 0.05
+  daily_loss_limit: 500.0
+  max_order_size: 50
+  kill_switch_enabled: true
+  max_toxic_flow_score: 0.75
+
+adverse_selection:
+  lookback_window: 30
+  vpin_bucket_volume: 50
+  markout_horizon_steps: 5
+  toxicity_threshold: 0.65
+
+database:
+  db_path: "data/marketmaker.db"
+  database_batch_size: 50
+  database_busy_timeout_ms: 30000
+  database_checkpoint_interval: 10
+
+security:
+  environment: "development"
+  cors_allow_origins:
+    - "http://127.0.0.1:5173"
+    - "http://localhost:5173"
+    - "http://127.0.0.1:5174"
+    - "http://localhost:5174"
+  max_request_body_bytes: 1048576
+  enable_docs_in_production: false
+
+logging:
+  level: "INFO"
+  json_format: false
+
