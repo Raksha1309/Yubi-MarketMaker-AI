@@ -4,7 +4,7 @@
 **Candidate Name:** Raksha Ojha  
 **Institution & Roll Identifier:** VIT Bhopal University | 23BAI11089  
 **GitHub Repository Link:** https://github.com/Raksha1309/Yubi-MarketMaker-AI  
-**Target Commit Hash:** 858924655006e13802f06e948c9f6b03779968f1
+**Target Commit Hash:** 9c5c78ca8890f10b4df30f61155eeb9c8f7a0b71
 
 ## 1. Problem Definition
 Automated market makers quote continuous bid/ask prices to earn spread capture while supplying liquidity. Under adversarial flow, naive fixed-spread quoters suffer **inventory risk** (directional drift or imbalanced flow accumulates net exposure causing mark-to-market losses) and **adverse selection from toxic order flow** (informed traders sweep stale quotes ahead of price moves). A resilient agent requires inventory- and volatility-adaptive quoting paired with real-time pre-trade risk controls without look-ahead bias.
@@ -19,12 +19,12 @@ The primary UI (`frontend/`) is a **React 18 + Vite** dark glassmorphism termina
 `MarketDataGenerator` generates seeded Brownian prices ($P_{t+1}=\max(P_{\min}, P_t+\mu\Delta t+\sigma\sqrt{\Delta t}\varepsilon_t)$), 3-state Markov regimes, and Poisson orders. `OrderBook` stores sorted price levels (`bisect`) with FIFO `deque` queues; `ExecutionEngine` guarantees atomic fills and Self-Trade Prevention. Adaptive quoting uses `Decimal` Avellaneda–Stoikov formulas ($R_t=M_t-\gamma I_t\sigma_t^2 T$, $H_t=H_0+c\sigma_t\sqrt{\Delta t}$) rounded via `ROUND_FLOOR`/`ROUND_CEILING`. `AdverseSelectionDetector` defers markout scoring ($\text{sign}\cdot(M_t-M_{t_f})$) by `markout_horizon_steps=4` into an EWMA ($\alpha=0.30$). `RiskDecisionEngine` enforces spread widening (`1.5x`/`2.5x`), size cutting (`0.5x`), side pausing, quote cancellation, and a latched `LOSS_LIMIT` kill switch, persisting via SQLite and FastAPI (`routes.py`).
 
 ## 5. Invariants, Concurrency & Edge Conditions
-Verified across **73 Pytest** and **9 Vitest** tests: non-crossed price-time matching (`best_bid < best_ask`), atomic rollback on `OrderBook`/SQLite failures, `order_id`/`trade_id` deduplication, pre-trade clamping keeping $|I_t|\le q_{\max}$, latched kill-switch cancellation on loss breach, deterministic seeded replay, safe `None`/`0` handling on empty or zero-variance inputs, `NaN`/`Infinity` rejection, `HTTP 409` concurrent simulation protection, `HTTP 503` on database failure or shutdown (`/ready`), `HTTP 413` payload limits, and stress tests across shocks and all five regimes.
+Verified across **73 Pytest** and **10 Vitest** tests: non-crossed price-time matching (`best_bid < best_ask`), atomic rollback on `OrderBook`/SQLite failures, `order_id`/`trade_id` deduplication, pre-trade clamping keeping $\lvert I_t \rvert \le q_{\max}$, latched kill-switch cancellation on loss breach, deterministic seeded replay, safe `None`/`0` handling on empty or zero-variance inputs, `NaN`/`Infinity` rejection, `HTTP 409` concurrent simulation protection, `HTTP 503` on database failure or shutdown (`/ready`), `HTTP 413` payload limits, and stress tests across shocks and all five regimes.
 
 ## 6. Empirical Benchmarks & Performance Metrics
-Stage 5 (`scripts/run_benchmark.py`) tests 5 scenarios across development (`11,22,33,44,55`) and OOS (`101,202,303,404,505`) seeds (**10 seeds/scenario, 100 runs, 300 steps/run, 1.0 bps fee, $10,000 capital**) with 95% paired Student-$t$ CIs ($\text{df}=4$):
+Stage 5 (`scripts/run_benchmark.py`) tests 5 scenarios across development (`11,22,33,44,55`) and OOS (`101,202,303,404,505`) seeds (**10 seeds/scenario, 100 runs, 300 steps/run, 1.0 bps fee, USD 10,000 capital**) with 95% paired Student-$t$ CIs ($\text{df}=4$):
 
-|OOS Scenario|Adaptive ($)|Baseline ($)|Paired Diff [95% CI]|Sharpe|Worst DD|Fill|
+|OOS Scenario|Adaptive (USD)|Baseline (USD)|Paired Diff [95% CI]|Sharpe|Worst DD|Fill|
 |---|---:|---:|---|---:|---:|---:|
 |NORMAL|+164.00|+334.47|-170.47 [-447.71, +106.76]|0.0716|4.05%|74.5%|
 |TRENDING|+1,626.72|-1,674.00|**+3,300.72** [+1,745.75, +4,855.69]|0.3255|1.06%|80.8%|
