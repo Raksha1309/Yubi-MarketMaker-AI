@@ -199,21 +199,30 @@ $$
 $$
 
 ### 3. Cost-Basis Accounting, Fees, and Portfolio P&L (`inventory.py`, `routes.py`, `benchmark.py`)
-- **Weighted-Average Entry Cost:** Increasing an existing long/short position updates $\bar{P}_{\text{entry}}$ by quantity-weighted cost; reducing a position realizes $\Delta \text{PnL}_{\text{realized}} = (P_{\text{exec}} - \bar{P}_{\text{entry}}) \cdot Q_{\text{closed}}$ for longs or $(\bar{P}_{\text{entry}} - P_{\text{exec}}) \cdot Q_{\text{closed}}$ for shorts; flipping through zero realizes the closed slice and resets $\bar{P}_{\text{entry}} = P_{\text{exec}}$ on the residual.
+- **Weighted-Average Entry Cost:** Increasing an existing long or short position updates the average entry price ($\bar{P}_{\text{entry}}$) by quantity-weighted cost; flipping through zero realizes the closed slice and resets the entry cost to the execution price on the residual:
+
+$$
+\Delta \text{PnL}_{\text{realized}} = (P_{\text{exec}} - \bar{P}_{\text{entry}}) \cdot Q_{\text{closed}} \;\;(\text{long reduction}), \qquad \Delta \text{PnL}_{\text{realized}} = (\bar{P}_{\text{entry}} - P_{\text{exec}}) \cdot Q_{\text{closed}} \;\;(\text{short reduction})
+$$
+
 - **Unrealized P&L & Gross Exposure:**
 
 $$
 \text{PnL}_{\text{unrealized}, t} = (M_t - \bar{P}_{\text{entry}}) \, I_t, \qquad \text{GrossExposure}_t = \lvert I_t \rvert \cdot M_t
 $$
 
-- **Transaction Fees & Net Equity:** Every fill incurs fee $\text{fee}_k = \frac{P_{\text{exec},k} \cdot Q_k \cdot \text{fee\_rate\_bps}}{10000}$ (default `1.0 bps`). Net step cash, realized P&L, total P&L, and equity subtract cumulative fees (`cumulative_fees`).
-
-### 4. Performance, Risk & Execution Analytics (`analytics/metrics.py`)
-- **Step Returns:** $r_t = \frac{E_t - E_{t-1}}{E_{t-1}}$ for $E_{t-1} > 0$, starting from $E_0 = \text{initial\_capital}$.
-- **Sharpe Ratio:** Sample mean divided by sample standard deviation (`ddof=1`). Returns `None` when fewer than 2 finite returns exist or $s_r \le 10^{-15}$. Annualization is **never assumed** (`annualization_steps_per_year=None` by default; when supplied explicitly, $\text{Sharpe}_{\text{ann}} = \text{Sharpe}_{\text{step}} \sqrt{N_{\text{year}}}$).
+- **Transaction Fees & Net Equity:** Every fill incurs a transaction fee scaled by `fee_rate_bps` (default `1.0 bps`). Net step cash, realized P&L, total P&L, and equity subtract cumulative fees (`cumulative_fees`):
 
 $$
-\text{Sharpe}_{\text{step}} = \frac{\bar{r}}{s_r}
+\text{fee}_k = \frac{P_{\text{exec},k} \cdot Q_k \cdot r_{\text{bps}}}{10000}
+$$
+
+### 4. Performance, Risk & Execution Analytics (`analytics/metrics.py`)
+- **Step Returns:** $r_t = \frac{E_t - E_{t-1}}{E_{t-1}}$ for $E_{t-1} > 0$, starting from $E_0$ (`initial_capital`).
+- **Sharpe Ratio:** Sample mean divided by sample standard deviation (`ddof=1`). Returns `None` when fewer than 2 finite returns exist or $s_r \le 10^{-15}$. Annualization is **never assumed** (`annualization_steps_per_year=None` by default; when supplied explicitly as $N$, it scales by $\sqrt{N}$):
+
+$$
+\text{Sharpe}_{\text{step}} = \frac{\bar{r}}{s_r}, \qquad \text{Sharpe}_{\text{ann}} = \text{Sharpe}_{\text{step}} \sqrt{N}
 $$
 
 - **Maximum Drawdown:**
@@ -238,11 +247,11 @@ $$
 Over a rolling window (default `20`, `ewma_alpha = 0.30`, `markout_scale = 0.50`, `min_samples = 5`):
 
 $$
-\text{loss\_norm} = \min\left(1,\; \frac{\max(0, -\text{EWMA})}{\text{markout\_scale}}\right), \qquad \text{raw\_score} = 0.5 \, f_{\text{adverse}} + 0.5 \, \text{loss\_norm} + 0.15 \, \mathbb{I}_{\text{sustained}}
+\mathrm{LossNorm} = \min\left(1,\; \frac{\max(0, -\mathrm{EWMA})}{\mathrm{MarkoutScale}}\right), \qquad \mathrm{RawScore} = 0.5 \, f_{\text{adverse}} + 0.5 \, \mathrm{LossNorm} + 0.15 \, \mathbb{I}_{\text{sustained}}
 $$
 
 $$
-\text{toxicity\_score} = \min\left(1,\; \max\left(0,\; \text{raw\_score} \cdot \min\left(1,\; \frac{n}{n_{\min}}\right)\right)\right)
+\mathrm{ToxicityScore} = \min\left(1,\; \max\left(0,\; \mathrm{RawScore} \cdot \min\left(1,\; \frac{n}{n_{\min}}\right)\right)\right)
 $$
 
 Side-specific `buy_toxicity_score` and `sell_toxicity_score` are computed identically on per-side rolling buffers.
@@ -276,7 +285,11 @@ Implemented in `src/marketmaker/analytics/benchmark.py` and executed via `script
   5. `STRESS_MARKET` — Phased regime combining an upward shock (`drift = +0.35, vol = 0.90, buy_prob = 0.72` over steps 20%–42%) and downward crash (`drift = -0.45, vol = 1.05, buy_prob = 0.25` over steps 55%–78%).
 - **Fairness Protocol:** Both `adaptive` and `fixed_baseline` execute against identical pre-generated `MarketEvent` streams, `$10,000.00` starting capital, `1.0 bps` transaction fee (`zero_fee_assumptions=False`), `300` steps per run (`dt = 1.0s`).
 - **Splits & Total Runs:** Development seeds `[11, 22, 33, 44, 55]` and Held-Out Out-of-Sample (OOS) seeds `[101, 202, 303, 404, 505]` $\implies$ **5 scenarios $\times$ 10 seeds $\times$ 2 strategies = 100 total runs**.
-- **Statistical Test:** Paired difference $d_i = \text{PnL}_{\text{adaptive}, i} - \text{PnL}_{\text{baseline}, i}$ across $n = 5$ seeds per split/scenario using a two-sided 95% Student-$t$ interval ($\text{df} = 4,\; t_{0.975, 4} = 2.7764$).
+- **Statistical Test:** Two-sided 95% paired Student-$t$ interval across $n = 5$ seeds per split/scenario ($\text{df} = 4$, critical value $2.7764$):
+
+$$
+d_i = \text{PnL}_{\text{adaptive}, i} - \text{PnL}_{\text{baseline}, i}
+$$
 
 ### Out-of-Sample (`evaluation_oos`) Aggregate Results (`300` steps, `1.0 bps` fee, `$10,000` capital)
 
@@ -311,7 +324,7 @@ Implemented in `src/marketmaker/analytics/benchmark.py` and executed via `script
 | `TOXIC_ORDER_FLOW` | +1,768.85 | [+545.46, +2,992.25] | 5 / 0 | **Yes** |
 | `STRESS_MARKET` | -1,254.86 | [-3,363.43, +853.70] | 2 / 3 | No |
 
-> **Sample Size Caveat:** With only $n = 5$ seeds per split ($t_{0.975, 4} = 2.7764$), confidence intervals are wide. The adaptive agent demonstrates strong, statistically significant protection in `TRENDING` (both dev and OOS) and `TOXIC_ORDER_FLOW` (OOS `5/5` wins, dev `4/5` wins), while symmetric `fixed_baseline` captures tighter spread volume in `NORMAL` and during balanced crash reversals in `STRESS_MARKET`. Universal superiority across all market regimes is not claimed.
+> **Sample Size Caveat:** With only $n = 5$ seeds per split (`df = 4`, critical value `2.7764`), confidence intervals are wide. The adaptive agent demonstrates strong, statistically significant protection in `TRENDING` (both dev and OOS) and `TOXIC_ORDER_FLOW` (OOS `5/5` wins, dev `4/5` wins), while symmetric `fixed_baseline` captures tighter spread volume in `NORMAL` and during balanced crash reversals in `STRESS_MARKET`. Universal superiority across all market regimes is not claimed.
 
 ---
 
