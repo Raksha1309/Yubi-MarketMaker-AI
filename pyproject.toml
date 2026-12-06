@@ -18,7 +18,6 @@ dependencies = [
     "pydantic-settings==2.3.4",
     "pyyaml==6.0.1",
     "python-dotenv==1.0.1",
-    "streamlit==1.36.0",
     "plotly==5.22.0",
 ]
 

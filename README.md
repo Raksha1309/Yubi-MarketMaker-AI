@@ -6,7 +6,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.111.0-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![React 18](https://img.shields.io/badge/React-18.3.1-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![SQLite WAL](https://img.shields.io/badge/SQLite-WAL%20Batched-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
-[![Backend Tests](https://img.shields.io/badge/Pytest-74%20Passing-10B981)](tests/)
+[![Backend Tests](https://img.shields.io/badge/Pytest-72%20Passing-10B981)](tests/)
 [![Frontend Tests](https://img.shields.io/badge/Vitest-10%20Passing-10B981)](frontend/src/__tests__/)
 [![Docker](https://img.shields.io/badge/Docker-Compose%20Ready-2496ED?logo=docker&logoColor=white)](docker-compose.yml)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Render-46E3B7?logo=render&logoColor=black)](https://yubi-marketmaker-ai-178a.onrender.com)
@@ -102,8 +102,8 @@ flowchart LR
 | **API & Config** | `fastapi==0.111.0`, `uvicorn==0.30.1`, `pydantic==2.7.4`, `pydantic-settings==2.3.4`, `pyyaml==6.0.1`, `python-dotenv==1.0.1` | REST endpoints, schema validation, env/YAML settings |
 | **Persistence** | SQLite 3 (stdlib `sqlite3`, WAL mode) | Batched relational storage with foreign keys & checkpointing |
 | **Frontend** | React `^18.3.1`, Vite `^5.4.11`, JavaScript (ES modules), `react-router-dom ^6.28.0`, `axios ^1.7.9`, `plotly.js ^2.35.3`, `react-plotly.js ^2.6.0`, `lucide-react ^0.460.0` | Dark glassmorphism dashboard, interactive charts, API polling |
-| **Charts & Legacy UI** | `plotly==5.22.0`, `streamlit==1.36.0`, `pyarrow==16.1.0` | Offline HTML benchmark report generation (`scripts/generate_benchmark_report.py`); legacy Streamlit script retained in `dashboard/app.py` |
-| **Testing** | `pytest==8.2.2`, `httpx==0.27.0`, `vitest==2.1.8`, `@testing-library/react@^16.1.0`, `jsdom@^25.0.1` | 73 Python tests (unit, invariant, stress, integration, API) + 10 React tests |
+| **Offline Charts** | `plotly==5.22.0`, `pyarrow==16.1.0` | Offline HTML benchmark report generation (`scripts/generate_benchmark_report.py`) |
+| **Testing** | `pytest==8.2.2`, `httpx==0.27.0`, `vitest==2.1.8`, `@testing-library/react@^16.1.0`, `jsdom@^25.0.1` | 72 Python tests (unit, invariant, stress, integration, API) + 10 React tests |
 | **Containerization** | Docker & Docker Compose (`python:3.11-slim`, `node:20-alpine`, `nginx:1.27-alpine`) | Non-root backend container & Nginx SPA + reverse proxy frontend |
 
 ---
@@ -159,7 +159,6 @@ yubi-marketmaker-ai/
 │   ├── integration/                   # Full pipeline & Stage 8 production hardening tests
 │   ├── api/                           # API validation, background lifecycle, DB outage tests
 │   └── stress/                        # All 5 scenarios, shocks, limit breaches & kill switch tests
-├── dashboard/                         # Legacy Streamlit UI retained for Stage 6 reference (app.py)
 └── data/benchmark_results/            # Observed JSON/CSV benchmark outputs & HTML charts
 ```
 
@@ -331,7 +330,7 @@ $$
 ## J. Performance and Testing
 
 ### Automated Test Suites (Verified Passing)
-- **Backend Suite (`pytest`):** **73 passed in 26.91s** (`tests/unit/`, `tests/invariants/`, `tests/integration/`, `tests/api/`, `tests/stress/`).
+- **Backend Suite (`pytest`):** **72 passed** (`tests/unit/`, `tests/invariants/`, `tests/integration/`, `tests/api/`, `tests/stress/`).
   - Stress tests cover all 5 market scenarios, sudden upward/downward shocks, inventory & loss limit breaches, kill-switch latching, repeated submissions, partial fills, and inventory reversals.
 - **Frontend Suite (`vitest run`):** **3 test files, 10 passed** (`api.test.js`, `SimulationContext.test.jsx`, `DashboardPages.test.jsx`) verifying `AbortController` cleanup, exponential-backoff reconnect, skeleton/empty states, `/api/system/metrics` rendering, `ErrorBoundary` recovery, `INVENTORY_LIMIT` styling, and collapsible sidebar toggles.
 
@@ -405,7 +404,7 @@ Open `http://127.0.0.1:5173` in your browser.
 
 ### 5. Running Automated Tests
 ```powershell
-# Backend tests (74 tests)
+# Backend tests (72 tests)
 .\venv\Scripts\python.exe -m pytest -v
 
 # Frontend tests & production bundle build (10 tests)
@@ -461,7 +460,7 @@ PYTHONPATH=src python -m pytest -q && PYTHONPATH=src python scripts/run_benchmar
 ```
 
 **Verified Execution Flow & Outputs:**
-1. Runs all `74` backend tests covering unit behavior, invariants, API reliability, stress scenarios, and batched persistence.
+1. Runs all `72` backend tests covering unit behavior, invariants, API reliability, stress scenarios, and batched persistence.
 2. Executes `scripts/run_benchmark.py` (`100` runs $\times$ `300` steps across 5 scenarios and 10 seeds at `1.0 bps` fee), writing `benchmark_summary.json`, `benchmark_metrics.csv`, `benchmark_equity.csv`, and `benchmark_trades.csv` to `data/benchmark_results/`.
 3. Generates 5 interactive Plotly HTML reports (`equity_curves.html`, `drawdown_curves.html`, `inventory_trajectories.html`, `regime_comparison.html`, `spreads_and_markouts.html`) in `data/benchmark_results/charts/`.
 

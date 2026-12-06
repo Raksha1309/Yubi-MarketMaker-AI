@@ -16,7 +16,6 @@ frontend/coverage
 frontend/.env
 frontend/.env.*
 tests
-dashboard
 docs
 data/*.db
 data/*.db-wal
@@ -34,3 +33,4 @@ logs
 .idea
 .DS_Store
 Thumbs.db
+

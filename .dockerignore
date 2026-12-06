@@ -16,7 +16,6 @@ frontend/coverage
 frontend/.env
 frontend/.env.*
 tests
-dashboard
 data/*.db
 data/*.db-wal
 data/*.db-shm
