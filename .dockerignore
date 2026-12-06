@@ -10,7 +10,11 @@ __pycache__
 htmlcov
 .mypy_cache
 .ruff_cache
-frontend
+frontend/node_modules
+frontend/dist
+frontend/coverage
+frontend/.env
+frontend/.env.*
 tests
 dashboard
 data/*.db
