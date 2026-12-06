@@ -3,6 +3,7 @@
 **Problem Number & Title:** Problem 3 – Adversarial Market-Making Agent  
 **Candidate Name:** Raksha Ojha  
 **Institution & Roll Identifier:** VIT Bhopal University | 23BAI11089  
+**GitHub Repository Link:** https://github.com/Raksha1309/Yubi-MarketMaker-AI  
 **Live Application URL:** https://yubi-marketmaker-ai-178a.onrender.com  
 **Mode:** Simulation & Quantitative Research Platform (Non-Live)
 
