@@ -6,10 +6,13 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.111.0-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![React 18](https://img.shields.io/badge/React-18.3.1-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![SQLite WAL](https://img.shields.io/badge/SQLite-WAL%20Batched-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
-[![Backend Tests](https://img.shields.io/badge/Pytest-73%20Passing-10B981)](tests/)
+[![Backend Tests](https://img.shields.io/badge/Pytest-74%20Passing-10B981)](tests/)
 [![Frontend Tests](https://img.shields.io/badge/Vitest-10%20Passing-10B981)](frontend/src/__tests__/)
 [![Docker](https://img.shields.io/badge/Docker-Compose%20Ready-2496ED?logo=docker&logoColor=white)](docker-compose.yml)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Render-46E3B7?logo=render&logoColor=black)](https://yubi-marketmaker-ai-178a.onrender.com)
 [![CI & GHCR](https://github.com/Raksha1309/Yubi-MarketMaker-AI/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/Raksha1309/Yubi-MarketMaker-AI/actions/workflows/docker-publish.yml)
+
+**Live Interactive Terminal:** **[https://yubi-marketmaker-ai-178a.onrender.com](https://yubi-marketmaker-ai-178a.onrender.com)** *(single-URL cloud deployment serving the full React + FastAPI platform; free-tier instances may take ~50s on cold start)*
 
 **Yubi MarketMaker AI** is a deterministic, adversarial market-making simulator and quantitative research terminal. It pairs an inventory- and volatility-aware Avellaneda–Stoikov quoting agent with delayed post-trade markout toxicity detection, strict pre-trade risk guardrails, batched WAL SQLite persistence, a hardened FastAPI service, and a React + Vite + Plotly dark glassmorphism dashboard.
 
@@ -389,7 +392,7 @@ Open `http://127.0.0.1:5173` in your browser.
 
 ### 5. Running Automated Tests
 ```powershell
-# Backend tests (73 tests)
+# Backend tests (74 tests)
 .\venv\Scripts\python.exe -m pytest -v
 
 # Frontend tests & production bundle build (10 tests)
@@ -424,11 +427,9 @@ docker compose up -d --build
     ```
 - *(Note: GHCR hosts downloadable container images rather than an always-on live browser runtime; to run locally behind SSL-inspecting proxies or antivirus HTTPS scanners, ensure the Docker VM trusts your root CA.)*
 
-### 8. Single-URL Cloud Deployment (Render Blueprint)
-To deploy both the React UI and FastAPI backend under **one public `https://...` URL**, this repository includes [Dockerfile.cloud](Dockerfile.cloud) and [render.yaml](render.yaml) (Nginx serves the compiled React SPA and reverse-proxies `/api/*`, `/health`, and `/ready` to single-worker Uvicorn inside one container):
-1. Sign in to [render.com](https://render.com) with GitHub.
-2. Select **New → Blueprint** (or **New → Web Service** using `Dockerfile.cloud`) and choose `Raksha1309/Yubi-MarketMaker-AI`.
-3. Render builds `Dockerfile.cloud` and publishes a single public `https://<service>.onrender.com` URL accessible from any browser without cloning or local Docker.
+### 8. Single-URL Cloud Deployment (Live on Render)
+- **Live Application:** [https://yubi-marketmaker-ai-178a.onrender.com](https://yubi-marketmaker-ai-178a.onrender.com)
+- Both [Dockerfile](Dockerfile) and [Dockerfile.cloud](Dockerfile.cloud) build the Vite + React SPA into `/app/static` (`MM_STATIC_DIR=/app/static`) and serve both the UI and FastAPI endpoints (`/api/*`, `/health`, `/ready`) from a single Uvicorn process bound to `0.0.0.0:$PORT`, configured for one-click Render deployment via [render.yaml](render.yaml).
 
 ---
 
@@ -447,7 +448,7 @@ PYTHONPATH=src python -m pytest -q && PYTHONPATH=src python scripts/run_benchmar
 ```
 
 **Verified Execution Flow & Outputs:**
-1. Runs all `73` backend tests (`26.91s`) covering unit behavior, invariants, API reliability, stress scenarios, and batched persistence.
+1. Runs all `74` backend tests covering unit behavior, invariants, API reliability, stress scenarios, and batched persistence.
 2. Executes `scripts/run_benchmark.py` (`100` runs $\times$ `300` steps across 5 scenarios and 10 seeds at `1.0 bps` fee), writing `benchmark_summary.json`, `benchmark_metrics.csv`, `benchmark_equity.csv`, and `benchmark_trades.csv` to `data/benchmark_results/`.
 3. Generates 5 interactive Plotly HTML reports (`equity_curves.html`, `drawdown_curves.html`, `inventory_trajectories.html`, `regime_comparison.html`, `spreads_and_markouts.html`) in `data/benchmark_results/charts/`.
 
